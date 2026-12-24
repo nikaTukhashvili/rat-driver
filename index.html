@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Rat Driver</title>
+<meta name="claude:search" content="Rat Driver, a one-thumb driving game made in Godot. Wind up a toy car by drawing circles, let go in the red zone, then jump over cups and tomatoes, stay under ladles and flip over fire in a dark kitchen while a chef gives chase. ">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#141333;color:#fff3d0;font:700 20px/1.4 system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#canvas{position:fixed;left:0;top:0;display:block;outline:0;touch-action:none;transform-origin:0 0}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#141333;text-align:center;padding:24px}
+#load h1{margin:0;font-size:44px;line-height:1.05;color:#ffd65a}
+#bar{width:min(320px,70vw);height:16px;border-radius:9px;background:#352a63;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ff5a4a;border-radius:9px}
+#msg{font-size:17px;max-width:32ch}
+</style></head><body>
+<canvas id="canvas" tabindex="0">This game needs a browser with canvas support.</canvas>
+<div id="load" role="status"><h1>Rat Driver</h1><div id="bar"><i></i></div><div id="msg">Loading the kitchen</div></div>
+<script>
+/* A phone held upright shows the game turned by 90 degrees. tools/build_web.py makes Godot use these. */
+const RD={get turned(){return innerHeight>innerWidth*1.05&&matchMedia('(pointer: coarse)').matches},
+ get w(){return this.turned?innerHeight:innerWidth},get h(){return this.turned?innerWidth:innerHeight},
+ quality:1, /* the game lowers it when a phone cannot keep up */
+ get ratio(){return Math.min(devicePixelRatio||1,2,1000/this.h)*this.quality},
+ place(){document.getElementById('canvas').style.transform=this.turned?`translate(${innerWidth}px,0) rotate(90deg)`:'none'}};
+RD.place();addEventListener('resize',()=>RD.place());
+</script>
+<script src="pack.js"></script>
+<script src="index.js"></script>
+<script>
+{const load=document.getElementById('load'),bar=document.querySelector('#bar i'),msg=document.getElementById('msg');
+const fail=e=>{console.error(e);msg.textContent='The game could not start: '+(e&&e.message||e)};
+const engine=new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3590316,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+const missing=Engine.getMissingFeatures({threads:false});
+if(!window.DecompressionStream)fail('please update your browser');
+else if(missing.length)fail(missing.join(', '));
+else engine.startGame({onProgress(now,all){if(all>0){bar.style.width=Math.min(100,now/all*100)+'%';msg.textContent=now<all?'Loading the kitchen, '+(now/1e6).toFixed(0)+' of '+(all/1e6).toFixed(0)+' MB':'Starting'}}}).then(()=>load.remove(),fail)}
+</script></body></html>
+
